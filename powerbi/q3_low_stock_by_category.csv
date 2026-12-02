@@ -1,0 +1,51 @@
+category_name,product_count,out_of_stock,low_stock,at_risk_total,at_risk_pct
+Default,152,0,61,61,40.1
+Nonfiction,110,0,42,42,38.2
+Sequential Art,75,0,32,32,42.7
+Add A Comment,67,0,29,29,43.3
+Fantasy,48,0,26,26,54.2
+Young Adult,54,0,25,25,46.3
+Fiction,65,0,24,24,36.9
+Classics,19,0,19,19,100.0
+Romance,35,0,19,19,54.3
+Historical Fiction,26,0,14,14,53.8
+Childrens,29,0,14,14,48.3
+Womens Fiction,17,0,12,12,70.6
+Horror,17,0,10,10,58.8
+Mystery,32,0,10,10,31.3
+Science Fiction,16,0,9,9,56.3
+Science,14,0,7,7,50.0
+Autobiography,9,0,6,6,66.7
+Music,13,0,6,6,46.2
+Food And Drink,30,0,6,6,20.0
+Sports And Games,5,0,5,5,100.0
+Philosophy,11,0,5,5,45.5
+History,18,0,5,5,27.8
+Humor,10,0,4,4,40.0
+Thriller,11,0,4,4,36.4
+New Adult,6,0,3,3,50.0
+Religion,7,0,3,3,42.9
+Psychology,7,0,3,3,42.9
+Travel,11,0,3,3,27.3
+Poetry,19,0,3,3,15.8
+Business,12,0,2,2,16.7
+Paranormal,1,0,1,1,100.0
+Adult Fiction,1,0,1,1,100.0
+Academic,1,0,1,1,100.0
+Parenting,1,0,1,1,100.0
+Contemporary,3,0,1,1,33.3
+Biography,5,0,1,1,20.0
+Christian Fiction,6,0,1,1,16.7
+Spirituality,6,0,1,1,16.7
+Art,8,0,1,1,12.5
+Politics,3,0,0,0,0.0
+Christian,3,0,0,0,0.0
+Erotica,1,0,0,0,0.0
+Self Help,5,0,0,0,0.0
+Cultural,1,0,0,0,0.0
+Short Stories,1,0,0,0,0.0
+Novels,1,0,0,0,0.0
+Historical,2,0,0,0,0.0
+Suspense,1,0,0,0,0.0
+Health,4,0,0,0,0.0
+Crime,1,0,0,0,0.0

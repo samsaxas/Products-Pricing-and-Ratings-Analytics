@@ -1,0 +1,14 @@
+# Secrets - never commit real credentials
+.env
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Logs
+logs/*.log
+
+# Power BI temp files
+*.pbix.bak

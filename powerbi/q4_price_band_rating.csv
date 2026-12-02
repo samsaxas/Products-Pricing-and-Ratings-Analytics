@@ -1,0 +1,4 @@
+price_band,product_count,avg_rating,avg_price,high_rated_count,high_rated_pct
+Low,196,2.96,14.80,75,38.3
+Medium,401,2.85,30.06,138,34.4
+High,403,2.98,49.91,162,40.2

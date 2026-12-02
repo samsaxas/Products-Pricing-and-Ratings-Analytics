@@ -1,0 +1,4 @@
+price_band,product_count,cumulative_count,cumulative_pct
+Low,196,196,19.6
+Medium,401,597,59.7
+High,403,1000,100.0

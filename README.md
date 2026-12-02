@@ -1,0 +1,155 @@
+# Product Pricing and Ratings Analytics
+
+An end-to-end data analytics project. It **scrapes** product data from the web, **cleans** it with Pandas, **stores** it in MySQL, **analyzes** it with SQL (joins, CTEs, window functions) and **visualizes** it in Power BI.
+
+**Tech stack:** Python (requests, BeautifulSoup, Pandas) · MySQL 8 · SQL · Power BI · python-dotenv
+
+---
+
+## Problem statement
+
+An online bookstore wants to understand its catalogue so it can price, promote and restock smarter. The business questions are:
+
+1. Which categories are priced highest, and are they also rated highest?
+2. Which highly rated products are priced below their category average (good "value picks" to promote)?
+3. Which categories carry the most low-stock items and need restocking first?
+4. Do more expensive products get better ratings?
+5. How are products ranked by price inside each category?
+6. How is the catalogue spread across price bands?
+
+## Pipeline
+
+```mermaid
+flowchart LR
+    A[books.toscrape.com<br/>50 listing pages] -->|requests + BeautifulSoup<br/>src/scrape.py| B[data/raw/<br/>books_raw.csv]
+    B -->|Pandas<br/>src/clean.py| C[data/clean/<br/>books_clean.csv]
+    C -->|mysql-connector<br/>src/load_mysql.py| D[(MySQL<br/>categories + products)]
+    D -->|sql/analysis_queries.sql<br/>src/export_powerbi.py| E[powerbi/*.csv]
+    E --> F[Power BI dashboard]
+```
+
+## Project structure
+
+```
+Products-Pricing-and-Ratings-Analytics/
+├── data/
+│   ├── raw/                 # books_raw.csv (scraped, untouched)
+│   └── clean/               # books_clean.csv (cleaned)
+├── src/
+│   ├── scrape.py            # Step 1: web scraping
+│   ├── clean.py             # Step 2: data cleaning
+│   ├── db.py                # shared MySQL connection helper
+│   ├── load_mysql.py        # Step 3: create tables + load data
+│   └── export_powerbi.py    # Step 5: run queries, export CSVs
+├── sql/
+│   ├── schema.sql           # table design
+│   └── analysis_queries.sql # Step 4: 6 business queries
+├── powerbi/
+│   ├── dashboard_guide.md   # layout + DAX measures
+│   └── screenshots/
+├── logs/                    # scrape.log
+├── .env.example
+├── requirements.txt
+└── README.md
+```
+
+## Database design
+
+```mermaid
+erDiagram
+    categories ||--o{ products : contains
+    categories {
+        int category_id PK
+        varchar category_name
+    }
+    products {
+        int product_id PK
+        varchar upc
+        varchar title
+        int category_id FK
+        decimal price
+        tinyint rating
+        int stock_count
+        varchar price_band
+        varchar product_url
+    }
+```
+
+## How to run
+
+**Prerequisites:** Python 3.10+, MySQL 8.0+ (window functions need version 8), and Power BI Desktop.
+
+```bash
+# 0. Set up (one time)
+python -m venv venv
+venv\Scripts\activate            # Windows
+# source venv/bin/activate       # Mac/Linux
+pip install -r requirements.txt
+copy .env.example .env           # then edit .env with your MySQL user/password
+
+# 1. Scrape (about 10-15 minutes, ~1,050 polite requests)
+python src/scrape.py
+
+# 2. Clean
+python src/clean.py
+
+# 3. Load into MySQL (creates the database and tables)
+python src/load_mysql.py
+
+# 4. Analyze: open sql/analysis_queries.sql in MySQL Workbench and run each query
+
+# 5. Export query results + clean data for Power BI
+python src/export_powerbi.py
+```
+
+Then build the dashboard by following [`powerbi/dashboard_guide.md`](powerbi/dashboard_guide.md).
+
+## What each step does
+
+| Step | Script | What happens |
+|---|---|---|
+| 1. Scrape | `src/scrape.py` | Follows the "next" links through every listing page and opens every product page. Collects title, category, price, rating, stock text, UPC and URL. Uses a User-Agent header, waits 0.5 s between requests, retries failed requests up to 3 times and logs to `logs/scrape.log`. |
+| 2. Clean | `src/clean.py` | `£51.77 → 51.77`, `"Three" → 3`, `"In stock (22 available)" → 22`. Removes duplicate URLs, handles missing values, tidies text and adds `price_band` (Low < £20, Medium £20–40, High ≥ £40), `in_stock` and `low_stock` (≤ 5 copies). Prints a cleaning log. |
+| 3. Load | `src/load_mysql.py` | Reads credentials from `.env`, runs `schema.sql`, inserts the categories, maps each book to its `category_id` and bulk-inserts the products in one transaction. |
+| 4. Analyze | `sql/analysis_queries.sql` | Six commented queries using JOIN, GROUP BY, CTE, `CASE`, `RANK()`, `ROW_NUMBER()` and `SUM() OVER()`. |
+| 5. Export | `src/export_powerbi.py` | Runs each query and saves the results to `powerbi/q*.csv`, plus a copy of the clean dataset. |
+
+## Key insights
+
+> **Fill this section in from your own run.** Every number here must come from your actual output (the cleaning log, the SQL results or the dashboard).
+
+| # | Question | Finding (from my run) |
+|---|---|---|
+| — | Records scraped / after cleaning | **1,000 books scraped from 50 listing pages; 1,000 kept after cleaning.** There were no duplicates and no missing values. The books span **50 categories**, priced from **£10.00 to £59.99**. |
+| — | Rating distribution | 1★: 226 · 2★: 196 · 3★: 203 · 4★: 179 · 5★: 196. The ratings are spread fairly evenly; 1★ is the most common rating and 4★ the least common. |
+| 1 | Most / least expensive category | _pending: from q1_category_price_rating.csv_ |
+| 1 | Do pricier categories rate higher? | _pending: from q1_category_pricecls_rating.csv_ |
+| 2 | Example value picks | _pending: from q2_top_value_products.csv_ |
+| 3 | Category with most low-stock items | _pending: from q3_low_stock_by_category.csv_ |
+| 4 | Price band vs rating | Band sizes: **Low (< £20): 196 · Medium (£20–40): 401 · High (≥ £40): 403**. Average rating per band: _pending: from q4_price_band_rating.csv_ |
+| 6 | Share of books under £40 | **59.7%** (597 of 1,000 books: 196 Low + 401 Medium). The other **40.3%** are priced at £40 or more. |
+
+**Recommendations:** _pending: written once the Q1–Q4 results are in._
+
+## Dashboard
+
+<!-- Replace with your own screenshots after building the dashboard -->
+![Dashboard overview](powerbi/screenshots/dashboard_overview.png)
+![Category drill-down](powerbi/screenshots/category_view.png)
+
+## Skills demonstrated
+
+- Web scraping with pagination, polite request handling, retries and logging
+- Data cleaning: regex extraction, type conversion, deduplication, handling missing values, feature engineering
+- Relational design (primary and foreign keys, constraints, indexes) and transactional bulk loading
+- SQL: joins, aggregations, CTEs, conditional aggregation, window functions
+- Power BI: DAX measures, KPI cards and interactive slicers
+- Keeping credentials out of code with `.env`
+
+## Limitations
+
+- **Practice data:** [books.toscrape.com](https://books.toscrape.com) is a sandbox site built for scraping practice. Its prices, ratings and stock levels are generated for demonstration, so the insights show the **method**, not real market behaviour.
+- **Single snapshot:** the data comes from one scrape, so there is no history of price or stock changes over time.
+- **No sales data:** ratings and stock are stand-ins. Real demand (units sold, revenue) isn't available.
+- **Fixed thresholds:** the price bands (£20 / £40) and the low-stock threshold (≤ 5) are my own choices and can be changed in `src/clean.py`.
+- **Currency:** prices are in GBP (£) as shown on the site, with no conversion.
