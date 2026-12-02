@@ -18,10 +18,10 @@ Power BI sorts text alphabetically (High, Low, Medium). To fix that, add this **
 ```DAX
 Price Band Order =
 SWITCH (
-    books_clean[price_band],
-    "Low", 1,
-    "Medium", 2,
-    "High", 3
+    TRUE (),
+    books_clean[price] < 20, 1,
+    books_clean[price] < 40, 2,
+    3
 )
 ```
 

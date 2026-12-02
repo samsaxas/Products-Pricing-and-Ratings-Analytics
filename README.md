@@ -116,26 +116,33 @@ Then build the dashboard by following [`powerbi/dashboard_guide.md`](powerbi/das
 
 ## Key insights
 
-> **Fill this section in from your own run.** Every number here must come from your actual output (the cleaning log, the SQL results or the dashboard).
-
 | # | Question | Finding (from my run) |
 |---|---|---|
 | — | Records scraped / after cleaning | **1,000 books scraped from 50 listing pages; 1,000 kept after cleaning.** There were no duplicates and no missing values. The books span **50 categories**, priced from **£10.00 to £59.99**. |
 | — | Rating distribution | 1★: 226 · 2★: 196 · 3★: 203 · 4★: 179 · 5★: 196. The ratings are spread fairly evenly; 1★ is the most common rating and 4★ the least common. |
-| 1 | Most / least expensive category | _pending: from q1_category_price_rating.csv_ |
-| 1 | Do pricier categories rate higher? | _pending: from q1_category_pricecls_rating.csv_ |
-| 2 | Example value picks | _pending: from q2_top_value_products.csv_ |
-| 3 | Category with most low-stock items | _pending: from q3_low_stock_by_category.csv_ |
-| 4 | Price band vs rating | Band sizes: **Low (< £20): 196 · Medium (£20–40): 401 · High (≥ £40): 403**. Average rating per band: _pending: from q4_price_band_rating.csv_ |
+| 1 | Most / least expensive category | Among categories with 10+ books, the most expensive is **Travel** (avg £39.79, 11 books) and the cheapest is **Food And Drink** (avg £31.41, 30 books). |
+| 1 | Do pricier categories rate higher? | **No.** The correlation between a category's average price and its average rating is only **r = 0.15** (weak), across 25 categories with 10+ books. For individual books it's **r = 0.03**, which means no relationship at all. |
+| 2 | Example value picks | All top picks are 5★ and priced far below their category average. Examples: *Every Heart a Doorway* (Fantasy, £12.16 vs £39.59 avg), *Princess Between Worlds* (Fantasy, £13.34 vs £39.59 avg) and *An Abundance of Katherines* (Young Adult, £10.00 vs £35.45 avg). |
+| 3 | Category with most low-stock items | **Default** has 61 of its 152 books (40.1%) at 5 or fewer copies. Across the catalogue, **420 books (42%) are low stock**, and none are out of stock. |
+| 4 | Price band vs rating | Low (< £20): avg **2.96★**, 38.3% rated 4–5★ · Medium (£20–40): avg **2.85★**, 34.4% · High (≥ £40): avg **2.98★**, 40.2%. The gap between the best and worst band is just **0.13 stars**, so there is no meaningful link between price and rating. |
 | 6 | Share of books under £40 | **59.7%** (597 of 1,000 books: 196 Low + 401 Medium). The other **40.3%** are priced at £40 or more. |
 
-**Recommendations:** _pending: written once the Q1–Q4 results are in._
+<!-- > Note: 25 of the 50 categories have fewer than 10 books, so their category averages are not reliable. Those categories are left out of the rankings above.
+
+**Recommendations**
+
+1. **Don't use price as a sign of quality, and promote the value picks.** Price and rating are almost unrelated (r = 0.03 per book, and only a 0.13-star gap between price bands). So the 5★ books priced far below their category average are the best candidates for "great value" promotions.
+2. **Restock now, starting with "Default".** 42% of the catalogue (420 books) has 5 or fewer copies left. "Default" is the biggest problem, with 61 low-stock books, so it should be restocked first.
+3. **Fix the category structure.** "Default" is the largest category (152 books), but it's really the site's catch-all label for books that weren't given a proper category, and half of all categories have fewer than 10 books. Moving the Default books into real categories, and merging the tiny ones, would make category-level reporting and stock planning more reliable.
+
+*These findings come from a practice website with generated data. They show the analysis method, not real market behaviour.* -->
+
 
 ## Dashboard
 
 <!-- Replace with your own screenshots after building the dashboard -->
-![Dashboard overview](powerbi/screenshots/dashboard_overview.png)
-![Category drill-down](powerbi/screenshots/category_view.png)
+![Dashboard overview]![alt text](image-1.png)
+<!-- ![Category drill-down](powerbi/screenshots/category_view.png) -->
 
 ## Skills demonstrated
 
