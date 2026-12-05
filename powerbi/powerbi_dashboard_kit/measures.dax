@@ -1,0 +1,75 @@
+// =====================================================================
+// DAX for the minimal dashboard. Table name: books_clean
+// Create each with Modeling > New measure (or New column where marked).
+// Keep your existing four KPI measures; the rest are new.
+// =====================================================================
+
+// ---------- KPI measures (you already have the first four) ----------
+Total Products = COUNTROWS ( books_clean )
+Avg Price      = AVERAGE ( books_clean[price] )          // Format: Currency £, 2 decimals
+Avg Rating     = AVERAGE ( books_clean[rating] )         // Format: Decimal, 2 decimals
+% Low Stock    = DIVIDE ( SUM ( books_clean[low_stock] ), [Total Products] )   // Percentage, 1 dp
+
+Low Stock Books  = SUM ( books_clean[low_stock] )
+High Rated Books = CALCULATE ( [Total Products], books_clean[rating] >= 4 )
+% High Rated     = DIVIDE ( [High Rated Books], [Total Products] )             // Percentage, 1 dp
+Category Count   = DISTINCTCOUNT ( books_clean[category] )
+
+// ---------- KPI subtitles (shown under each number) ----------
+Sub Total  = "across " & [Category Count] & " categories"
+Sub Price  = "range " & FORMAT ( MIN ( books_clean[price] ), "£0.00" )
+             & " – " & FORMAT ( MAX ( books_clean[price] ), "£0.00" )
+Sub Rating = "out of 5 ★"
+Sub High   = FORMAT ( [High Rated Books], "#,0" ) & " books rated 4–5 ★"
+Sub Low    = FORMAT ( [Low Stock Books], "#,0" ) & " books with ≤ 5 copies"
+
+// ---------- Category positioning (bubble chart reference lines) ----------
+Overall Avg Price  = CALCULATE ( [Avg Price],  REMOVEFILTERS ( books_clean[category] ) )
+Overall Avg Rating = CALCULATE ( [Avg Rating], REMOVEFILTERS ( books_clean[category] ) )
+
+// ---------- Price bands (dynamic subtitle) ----------
+Share Under 40 =
+DIVIDE ( CALCULATE ( [Total Products], books_clean[price] < 40 ), [Total Products] )
+
+Band Subtitle =
+FORMAT ( [Share Under 40], "0.0%" ) & " of books cost under £40 · line = avg rating (1–5 scale)"
+
+// ---------- Value picks table ----------
+Category Avg Price =
+CALCULATE ( [Avg Price], ALLEXCEPT ( books_clean, books_clean[category] ) )
+
+Savings vs Category Avg = [Category Avg Price] - [Avg Price]     // Currency £
+
+// ---------- Colour measures (Format > Colors > fx > Field value) ----------
+Rating Colour =
+IF ( MAX ( books_clean[rating] ) >= 4, "#0F9D8A", "#CBD5E1" )
+
+Band Colour =
+SWITCH ( MAX ( books_clean[price_band] ),
+    "Low",    "#BFD3F2",
+    "Medium", "#5B8BD9",
+    "High",   "#1F3A5F" )
+
+Low Stock Colour =
+VAR top_value =
+    MAXX ( ALLSELECTED ( books_clean[category] ), [Low Stock Books] )
+RETURN
+    IF ( [Low Stock Books] = top_value, "#B45309", "#FCD9A8" )
+
+// ---------- Page 2: Category Detail (drill-through) ----------
+Selected Category =
+"Category: " & SELECTEDVALUE ( books_clean[category], "Multiple" )
+
+Price Rank =
+RANKX ( ALLSELECTED ( books_clean[title] ), [Avg Price], , DESC, DENSE )
+
+// ---------- Calculated COLUMNS (Modeling > New column) ----------
+// Stars: x-axis labels for the rating chart
+Stars = FORMAT ( books_clean[rating], "0" ) & " ★"
+
+// Price Band Order: built from price, NOT price_band (avoids the circular dependency)
+Price Band Order =
+SWITCH ( TRUE (),
+    books_clean[price] < 20, 1,
+    books_clean[price] < 40, 2,
+    3 )

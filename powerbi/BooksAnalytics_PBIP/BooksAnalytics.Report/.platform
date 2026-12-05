@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "BooksAnalytics"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "e3ea1bb1-416d-4071-88f4-4f1869eb04f8"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "BooksAnalytics"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "71040b8f-e180-4ae6-ac20-f629d157e5be"
+  }
+}

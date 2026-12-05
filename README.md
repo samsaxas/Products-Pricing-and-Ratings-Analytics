@@ -141,7 +141,9 @@ Then build the dashboard by following [`powerbi/dashboard_guide.md`](powerbi/das
 ## Dashboard
 
 <!-- Replace with your own screenshots after building the dashboard -->
-![Dashboard overview]![alt text](image-1.png)
+[alt text](image-1.png)
+![alt text](image-2.png)
+![alt text](image-3.png)
 <!-- ![Category drill-down](powerbi/screenshots/category_view.png) -->
 
 ## Skills demonstrated
